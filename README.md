@@ -38,8 +38,16 @@ flutter analyze
 # 原生发布构建
 flutter build linux --release
 flutter build windows --release
-flutter build apk --release
+
+# 安卓按 ABI 分开构建
+flutter build apk --release --split-per-abi --target-platform android-arm64
+flutter build apk --release --split-per-abi --target-platform android-arm
 ```
+
+CI 见 [.github/workflows/build.yml](.github/workflows/build.yml)：`test` 之后并行构建
+Windows x64、Linux x64、Android arm64-v8a、Android armeabi-v7a，产物分别为
+`complexweeper-windows-x64.zip`、`complexweeper-linux-x64.tar.gz`、
+`complexweeper-arm64-v8a.apk`、`complexweeper-armeabi-v7a.apk`；推送 `v*` 标签时自动发布到 GitHub Release。
 
 ## 许可与素材
 
