@@ -1,3 +1,5 @@
+原项目仓库： [complexweeper](https://github.com/Yueqing-Chen/complexweeper)
+
 # 复扫雷（complexweeper）
 
 经典扫雷的复数 / 双曲复数扩展规则变体。支持 Windows、Linux、Android 三端原生 AOT 构建。
