@@ -1,0 +1,63 @@
+/// 原生端存档实现：应用支持目录下的 save.json，先写临时文件再重命名。
+library;
+
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
+
+import 'storage.dart';
+
+/// 文件存档：应用支持目录下的 save.json，先写临时文件再重命名。
+class FileStorage implements SaveStorage {
+  FileStorage({this.fileName = 'save.json'});
+
+  final String fileName;
+
+  Future<File> _file() async {
+    final dir = await getApplicationSupportDirectory();
+    return File('${dir.path}${Platform.pathSeparator}$fileName');
+  }
+
+  @override
+  Future<String?> read() async {
+    try {
+      final file = await _file();
+      if (!await file.exists()) return null;
+      return await file.readAsString();
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> write(String data) async {
+    try {
+      final file = await _file();
+      await file.parent.create(recursive: true);
+      final tmp = File('${file.path}.tmp');
+      await tmp.writeAsString(data, flush: true);
+      try {
+        if (await file.exists()) await file.delete();
+        await tmp.rename(file.path);
+      } on FileSystemException {
+        // 重命名失败时退回整体覆写，保证数据仍能落盘。
+        await file.writeAsString(data, flush: true);
+        if (await tmp.exists()) await tmp.delete();
+      }
+    } on FileSystemException {
+      // 磁盘不可写等情况下静默忽略，不影响游戏进行。
+    }
+  }
+
+  @override
+  Future<void> clear() async {
+    try {
+      final file = await _file();
+      if (await file.exists()) await file.delete();
+      final tmp = File('${file.path}.tmp');
+      if (await tmp.exists()) await tmp.delete();
+    } on FileSystemException {
+      // 忽略。
+    }
+  }
+}

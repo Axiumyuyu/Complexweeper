@@ -1,6 +1,8 @@
 /// 复扫雷入口：加载图集、创建控制器、挂載主界面并转发生命周期。
 library;
 
+import 'package:flutter/foundation.dart' show kIsWeb, kIsWasm;
+import 'package:flutter/services.dart' show BrowserContextMenu;
 import 'package:material_ui/material_ui.dart';
 
 import 'app/game_controller.dart';
@@ -10,6 +12,10 @@ import 'ui/game_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // 右击在桌面上用于循环插旗；Web 端需关闭浏览器右键菜单，否则菜单会挡住操作。
+  if (kIsWeb && !kIsWasm) {
+    BrowserContextMenu.disableContextMenu();
+  }
   runApp(const ComplexweeperApp());
 }
 
@@ -70,9 +76,12 @@ class _ComplexweeperAppState extends State<ComplexweeperApp> with WidgetsBinding
   }
 
   ThemeData _themeFor(AppTheme theme) {
+    // Web 端没有系统字体回退，使用内嵌的 Noto Sans SC 子集，避免依赖在线字体。
+    final fontFamily = kIsWeb ? 'NotoSansSC' : null;
     if (theme == AppTheme.mono) {
       // 黑白高对比：高对比度的灰阶配色。
       return ThemeData(
+        fontFamily: fontFamily,
         brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF808080),
@@ -82,6 +91,7 @@ class _ComplexweeperAppState extends State<ComplexweeperApp> with WidgetsBinding
       );
     }
     return ThemeData(
+      fontFamily: fontFamily,
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2962FF)),
     );
   }

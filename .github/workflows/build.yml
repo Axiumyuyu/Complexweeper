@@ -201,6 +201,36 @@ jobs:
           path: complexweeper-armeabi-v7a.apk
           if-no-files-found: error
 
+  build-web:
+    name: Build Web
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build
+        run: flutter build web --release --no-web-resources-cdn
+
+      - name: Package
+        run: |
+          cd build/web
+          zip -r ../../complexweeper-web.zip .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: complexweeper-web
+          path: complexweeper-web.zip
+          if-no-files-found: error
+
   release:
     name: Publish release
     if: startsWith(github.ref, 'refs/tags/v')
@@ -209,6 +239,7 @@ jobs:
       - build-linux
       - build-android-arm64
       - build-android-armv7
+      - build-web
     runs-on: ubuntu-latest
     permissions:
       contents: write

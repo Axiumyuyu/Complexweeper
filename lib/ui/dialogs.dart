@@ -1,9 +1,13 @@
-/// 弹窗：模式/难度切换确认、自定义关卡输入。
+/// 弹窗：模式/难度切换确认、自定义关卡输入、玩法说明。
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/models.dart';
+
+/// 原仓库地址。
+const String kRepositoryUrl = 'https://github.com/Yueqing-Chen/complexweeper';
 
 /// 通用确认框：确认返回 true，取消返回 false。
 Future<bool> showConfirmDialog(
@@ -44,6 +48,117 @@ Future<GameConfig?> showCustomConfigDialog(
     context: context,
     builder: (dialogContext) => _CustomConfigDialog(initial: initial),
   );
+}
+
+/// 当前模式的玩法说明弹窗，同时展示原仓库链接。
+Future<void> showRulesDialog(BuildContext context, {required GameMode mode}) {
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => _RulesDialog(mode: mode),
+  );
+}
+
+class _RulesDialog extends StatelessWidget {
+  const _RulesDialog({required this.mode});
+
+  final GameMode mode;
+
+  Future<void> _openRepository(BuildContext context) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(kRepositoryUrl),
+        mode: LaunchMode.externalApplication,
+        webOnlyWindowName: '_blank',
+      );
+    } on Exception {
+      opened = false;
+    }
+    if (!opened) {
+      messenger?.showSnackBar(
+        const SnackBar(content: Text('未能打开链接，请手动访问：$kRepositoryUrl')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isCircular = mode == GameMode.circular;
+    final unit = mode.imaginaryUnit;
+    final metric = isCircular
+        ? 'Q = a² + b²（i² = −1），结果总为非负实数，显示为 √Q。'
+        : 'Q = a² − b²（j² = +1）：Q ≥ 0 时显示 √Q；Q < 0 时显示 √(−Q)$unit。';
+    final chord = isCircular
+        ? '圆复数：周围实旗数与虚旗数分别等于实雷数、虚雷数（或两者互换）时展开。'
+        : '双曲：周围实旗数等于实雷数，且虚旗数等于虚雷数时展开。';
+    final paragraphs = <String>[
+      '每格周围 8 格里的雷按类型求和：实雷净和记为 a，虚雷净和记为 b。'
+          '格子显示的是二次型 $metric',
+      '空白格（周围 8 格没有任何雷）会自动展开；显示 0 但周围有雷的格子不会展开。',
+      '第一次翻开的位置及其周围 8 格保证没有雷，所以首点一定安全。',
+      '旗帜共 5 态：无旗 → +1 → −1 → +$unit → −$unit → 无旗。'
+          '插旗只是标记，不改变雷区。',
+      '快捷展开（Chording）：在已翻开的数字格上，若周围旗帜数满足条件，'
+          '就翻开周围所有未插旗的格子。$chord'
+          '（桌面端用中键或左右键同时按下；移动端点按已翻开数字格。）',
+      '翻开所有非雷格即获胜；踩中任意一颗雷即失败。',
+      '操作：桌面端左键按当前工具操作，右键循环切旗，滚轮缩放；'
+          '移动端底部五键选择工具，单指点按、双指缩放平移。'
+          '顶部图钉按钮可固定视图，禁止拖动与缩放，再点一次取消。',
+    ];
+    return AlertDialog(
+      key: const Key('rules-dialog'),
+      title: Text('${mode.label}玩法说明'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final text in paragraphs)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(text),
+              ),
+            const SizedBox(height: 4),
+            const Text('原仓库', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            InkWell(
+              key: const Key('repo-link'),
+              onTap: () => _openRepository(context),
+              borderRadius: BorderRadius.circular(4),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Icon(Icons.open_in_new, size: 16, color: scheme.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        kRepositoryUrl,
+                        style: TextStyle(
+                          color: scheme.primary,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('rules-close'),
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('关闭'),
+        ),
+      ],
+    );
+  }
 }
 
 class _CustomConfigDialog extends StatefulWidget {

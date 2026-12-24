@@ -126,10 +126,10 @@ class GameController extends ChangeNotifier {
     return value == null ? '--$unit' : '$value$unit';
   }
 
-  /// 计时器文本，至少 3 位。
+  /// 计时器文本，至少 4 位。
   String get timerText {
     final text = '$_elapsedSeconds';
-    return text.length >= 3 ? text : text.padLeft(3, '0');
+    return text.length >= 4 ? text : text.padLeft(4, '0');
   }
 
   /// 初始化：读取并恢复存档。损坏的数据会被静默丢弃，回到默认开局。

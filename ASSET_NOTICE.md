@@ -71,7 +71,13 @@
 - 所有修订后的完整视觉资产随本仓库按 **GPL-3.0** 发布，原始 `素材/` 中的 PNG 源文件
   保留用于重现与审计。
 
-## 三、商标
+## 三、字体
+
+- `assets/fonts/NotoSansSC-Regular.ttf`、`assets/fonts/NotoSansSC-Bold.ttf` 为
+  **Noto Sans CJK SC** 的字符子集（仅包含界面实际用到的字符），按 **SIL Open Font License 1.1**
+  发布，许可全文见 `assets/fonts/OFL.txt`。Web 端用它代替在线字体回退，其余平台使用系统字体。
+
+## 四、商标
 
 本程序是独立复刻作品，与 Microsoft 公司无隶属关系，也未获得其授权或背书。
 "Minesweeper"、"扫雷"及相关商标归各自权利人所有。

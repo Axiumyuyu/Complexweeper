@@ -32,6 +32,8 @@ dependencies:
     sdk: flutter
   material_ui: ^1.14.0
   path_provider: ^2.1.6
+  url_launcher: ^6.3.3
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -56,6 +58,14 @@ flutter:
     - assets/atlas_color.png
     - assets/atlas_mono.png
     - assets/atlas.json
+
+  # 内嵌中文字体子集（Noto Sans SC，OFL-1.1），避免 Web 端从 Google Fonts 回退下载。
+  fonts:
+    - family: NotoSansSC
+      fonts:
+        - asset: assets/fonts/NotoSansSC-Regular.ttf
+        - asset: assets/fonts/NotoSansSC-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

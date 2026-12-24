@@ -68,7 +68,7 @@ void main() {
       expect(c1.elapsedSeconds, 5);
       expect(c1.realLedText, '1');
       expect(c1.imagLedText, '0j');
-      expect(c1.timerText, '005');
+      expect(c1.timerText, '0005');
 
       // 模拟切后台落盘。
       await c1.flushSave();
@@ -95,7 +95,7 @@ void main() {
       expect(c2.board.stateAt(4, 2), CellState.flagImagPos);
       expect(c2.board.stateAt(4, 4), CellState.opened);
       expect(c2.elapsedSeconds, 5);
-      expect(c2.timerText, '005');
+      expect(c2.timerText, '0005');
       // 恢复后停表，等待下一次有效操作。
       expect(c2.timerPaused, isTrue);
       expect(c2.realLedText, c1.realLedText);
@@ -115,11 +115,11 @@ void main() {
       );
       expect(
         tester.widget<LedDisplay>(find.byKey(const Key('led-time'))).text,
-        '005',
+        '0005',
       );
       expect(find.text('1'), findsWidgets);
       expect(find.text('0j'), findsOneWidget);
-      expect(find.text('005'), findsOneWidget);
+      expect(find.text('0005'), findsOneWidget);
       expect(find.text('双曲'), findsOneWidget);
       expect(tester.getSize(find.byKey(const Key('board'))), const Size(80, 80));
       expect(tester.takeException(), isNull);

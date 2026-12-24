@@ -78,6 +78,9 @@ class _GamePageState extends State<GamePage> {
   /// 本次按压是否因拖动/Chording 而需要抑制单键动作。
   bool _suppressClick = false;
 
+  /// 视图是否已固定（禁止拖动与缩放）。
+  bool _pinned = false;
+
   GameController get _c => widget.controller;
   AtlasBundle get _atlas => widget.atlas;
   double get _cellSize => widget.cellSize;
@@ -303,7 +306,13 @@ class _GamePageState extends State<GamePage> {
     if (record.buttons & kSecondaryButton != 0) {
       _c.cycleFlagAt(r, c);
     } else if (record.buttons & kPrimaryButton != 0) {
-      _c.openCell(r, c);
+      // 桌面端左键也遵循底部选中的工具，与移动端点击语义一致；
+      // 选「翻格」时保持原有的直接翻开行为。
+      if (_c.tool == Tool.open) {
+        _c.openCell(r, c);
+      } else {
+        _c.tapCell(r, c);
+      }
     }
   }
 
@@ -337,6 +346,10 @@ class _GamePageState extends State<GamePage> {
 
   void _resetView() {
     _tc.value = Matrix4.identity();
+  }
+
+  void _togglePinned() {
+    setState(() => _pinned = !_pinned);
   }
 
   String _faceFor(GameController c) {
@@ -412,6 +425,7 @@ class _GamePageState extends State<GamePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('复扫雷'),
+        titleSpacing: 8,
         actions: [
           PopupMenuButton<GameMode>(
             key: const Key('menu-mode'),
@@ -435,12 +449,10 @@ class _GamePageState extends State<GamePage> {
                 ),
             ],
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.public, size: 18),
-                  const SizedBox(width: 4),
                   Text(c.mode.label),
                   const Icon(Icons.arrow_drop_down, size: 18),
                 ],
@@ -490,16 +502,8 @@ class _GamePageState extends State<GamePage> {
                 ),
               ),
             ],
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.flag, size: 18),
-                  Icon(Icons.arrow_drop_down, size: 18),
-                ],
-              ),
-            ),
+            icon: const Icon(Icons.flag),
+            style: const ButtonStyle(visualDensity: VisualDensity.compact),
           ),
           IconButton(
             key: const Key('menu-theme'),
@@ -512,6 +516,22 @@ class _GamePageState extends State<GamePage> {
             tooltip: '重置视图',
             icon: const Icon(Icons.center_focus_strong),
             onPressed: _resetView,
+          ),
+          IconButton(
+            key: const Key('pin-view'),
+            tooltip: _pinned ? '取消固定' : '固定界面',
+            isSelected: _pinned,
+            icon: const Icon(Icons.push_pin_outlined),
+            selectedIcon: const Icon(Icons.push_pin),
+            visualDensity: VisualDensity.compact,
+            onPressed: _togglePinned,
+          ),
+          IconButton(
+            key: const Key('menu-help'),
+            tooltip: '玩法说明',
+            icon: const Icon(Icons.help_outline),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => showRulesDialog(context, mode: c.mode),
           ),
         ],
       ),
@@ -556,8 +576,8 @@ class _GamePageState extends State<GamePage> {
                           minScale: 0.5,
                           maxScale: 4,
                           clipBehavior: Clip.hardEdge,
-                          panEnabled: true,
-                          scaleEnabled: true,
+                          panEnabled: !_pinned,
+                          scaleEnabled: !_pinned,
                           child: SizedBox(
                             width: math.max(boardSize.width, viewport.width),
                             height: math.max(boardSize.height, viewport.height),
